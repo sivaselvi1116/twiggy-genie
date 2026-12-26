@@ -1,6 +1,58 @@
 {
   "schema_version": 1,
   "source_dataset": "../twiggy_genie_v1/intents.json",
+  "source_intent_scenarios": [
+    {"source_intent_id": 14, "template_id": "sample-07-vegetarian-dairy-allergy"},
+    {"source_intent_id": 15, "template_id": "sample-08-nonvegetarian-order"},
+    {"source_intent_id": 16, "template_id": "sample-09-jain-gluten-free"},
+    {"source_intent_id": 17, "template_id": "sample-10-soy-allergy"},
+    {"source_intent_id": 19, "template_id": "sample-12-egg-allergy"},
+    {"source_intent_id": 20, "template_id": "sample-13-dessert-hard-budget"},
+    {"source_intent_id": 21, "template_id": "sample-07-vegetarian-dairy-allergy"},
+    {"source_intent_id": 22, "template_id": "sample-08-nonvegetarian-order"},
+    {"source_intent_id": 23, "template_id": "sample-09-jain-gluten-free"},
+    {"source_intent_id": 24, "template_id": "sample-10-soy-allergy"},
+    {"source_intent_id": 26, "template_id": "sample-12-egg-allergy"},
+    {"source_intent_id": 27, "template_id": "sample-13-dessert-hard-budget"},
+    {"source_intent_id": 28, "template_id": "sample-07-vegetarian-dairy-allergy"},
+    {"source_intent_id": 29, "template_id": "sample-08-nonvegetarian-order"},
+    {"source_intent_id": 30, "template_id": "sample-09-jain-gluten-free"},
+    {"source_intent_id": 31, "template_id": "sample-10-soy-allergy"},
+    {"source_intent_id": 33, "template_id": "sample-12-egg-allergy"},
+    {
+      "source_intent_id": 34,
+      "category": "budget-and-availability",
+      "constraint": "budget",
+      "profile": {"budget": 150},
+      "steps": [
+        {
+          "action": "agent",
+          "message": "a dessert under 150",
+          "script": [
+            {
+              "tool": "search_restaurants",
+              "arguments": {"city": "Hyderabad", "cuisine": ""}
+            },
+            {
+              "text": "No Hyderabad restaurants have options within ₹150. Would you like me to search with a higher budget?"
+            }
+          ],
+          "expect": {
+            "confirmation": null,
+            "message_contains": "no Hyderabad restaurants",
+            "tool_result_contains": "\"count\": 0"
+          }
+        },
+        {"action": "assert_cart", "expected": {}},
+        {"action": "assert_order_count", "count": 0}
+      ]
+    },
+    {"source_intent_id": 35, "template_id": "sample-07-vegetarian-dairy-allergy"},
+    {"source_intent_id": 36, "template_id": "sample-08-nonvegetarian-order"},
+    {"source_intent_id": 37, "template_id": "sample-09-jain-gluten-free"},
+    {"source_intent_id": 38, "template_id": "sample-10-soy-allergy"},
+    {"source_intent_id": 40, "template_id": "sample-12-egg-allergy"}
+  ],
   "scenarios": [
     {
       "id": "sample-01-spicy-vegetarian",

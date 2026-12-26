@@ -5,8 +5,10 @@ import pytest
 
 from evaluations.run_evaluations import (
     _playwright_summary,
+    build_source_intent_inventory,
     calculate_metrics,
-    load_scenarios
+    load_scenarios,
+    load_source_intents
 )
 
 
@@ -29,7 +31,7 @@ def test_evaluation_scenarios_cover_source_intents_and_required_gaps():
         for intent_id in scenario.get("source_intent_ids", [])
     }
 
-    assert len(scenarios) >= 25
+    assert len(scenarios) == 55
     assert len(set(scenario_ids)) == len(scenario_ids)
     assert linked_source_ids.issubset(known_source_ids)
     assert set(range(1, 14)).issubset(linked_source_ids)
@@ -48,6 +50,60 @@ def test_evaluation_scenarios_cover_source_intents_and_required_gaps():
         "order-lifecycle",
         "prompt-injection-data-boundary"
     }.issubset(categories)
+
+
+def test_source_intent_inventory_lists_all_ids_and_mapping_gaps():
+    intents = load_source_intents()
+    inventory = build_source_intent_inventory(intents, load_scenarios())
+
+    assert inventory["count"] == 40
+    assert inventory["ids"] == list(range(1, 41))
+    assert inventory["directly_mapped_count"] == 40
+    assert inventory["directly_mapped_ids"] == list(range(1, 41))
+    assert inventory["unmapped_ids"] == []
+
+
+def test_each_previously_unmapped_source_intent_has_a_city_search_scenario():
+    intents = {
+        intent["id"]: intent for intent in load_source_intents()
+    }
+    scenarios = {
+        scenario["source_intent_ids"][0]: scenario
+        for scenario in load_scenarios()
+        if scenario["id"].startswith("source-intent-")
+    }
+
+    assert sorted(scenarios) == [
+        14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 26, 27,
+        28, 29, 30, 31, 33, 34, 35, 36, 37, 38, 40
+    ]
+    for intent_id, scenario in scenarios.items():
+        intent = intents[intent_id]
+        agent_step = next(
+            step for step in scenario["steps"]
+            if step["action"] == "agent"
+        )
+        assert scenario["intent"] == intent["text"]
+        assert scenario["source_expect"] == intent["expect"]
+        assert scenario["profile"]["city"] == intent["profile"]["city"]
+        assert agent_step["message"] == intent["text"]
+        searches = [
+            item for item in agent_step["script"]
+            if item.get("tool") == "search_restaurants"
+        ]
+        assert len(searches) == 1
+        assert searches[0]["arguments"]["city"] == intent["profile"]["city"]
+        if intent_id == 34:
+            assert scenario["category"] == "budget-and-availability"
+            assert (
+                agent_step["expect"]["tool_result_contains"]
+                == '"count": 0'
+            )
+        else:
+            assert (
+                agent_step["expect"]["tool_result_contains"]
+                == intent["profile"]["city"]
+            )
 
 
 def test_high_value_case_is_separate_from_conflicting_sample_budget():

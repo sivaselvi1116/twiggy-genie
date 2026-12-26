@@ -208,22 +208,38 @@ the profile before trying the ordering flow. The frontend's default API URL is
 
 ### Optional Genie provider configuration
 
-The provider credential belongs only in the backend process environment or a
-local secret manager. Do not commit it, put it in frontend code, or paste it
-into logs. To enter it without echoing it or saving it in a file, run this in
-the same PowerShell terminal that will start the backend:
+The backend loads `backend\.env` at startup without overriding variables
+already present in the backend process environment. The file is ignored by
+Git, but stores the key as local plaintext; protect access to your Windows
+account and never commit, display, or log its contents. From the project root,
+use this PowerShell command to enter the key without echoing it:
 
 ```powershell
 $secureKey = Read-Host "OpenAI API key" -AsSecureString
-$env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new("", $secureKey).Password
-Remove-Variable secureKey
+$secretPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
+try {
+    $plainKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($secretPointer)
+    $envPath = Join-Path (Get-Location) "backend\.env"
+    $otherLines = @()
+    if (Test-Path -LiteralPath $envPath) {
+        $otherLines = @(Get-Content -LiteralPath $envPath |
+            Where-Object { $_ -notmatch '^\s*OPENAI_API_KEY\s*=' })
+    }
+    [IO.File]::WriteAllLines(
+        $envPath,
+        @($otherLines + "OPENAI_API_KEY=$plainKey"),
+        [Text.Encoding]::ASCII
+    )
+} finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($secretPointer)
+    Remove-Variable secureKey,secretPointer,plainKey,envPath,otherLines `
+        -ErrorAction SilentlyContinue
+}
 ```
 
-This makes the key available to the backend process and its child processes
-from that terminal. After stopping the backend, clear it with
-`$env:OPENAI_API_KEY = $null`. For deployment, use an approved secret manager.
-Never print the environment variable or include its value in logs, source code,
-or screenshots.
+Restart the backend after updating the file. Alternatively, set
+`OPENAI_API_KEY` in the backend process environment; process values take
+precedence over the `.env` file. For deployment, use an approved secret manager.
 
 The configured default model is `gpt-6-luna`; `OPENAI_MODEL` can select another
 provider-supported model. The earlier greeting response's HTTP 200 does not by
@@ -288,6 +304,9 @@ and budget where applicable. Food preference, allergen, budget, and open
 restaurant rules are checked server-side during cart and checkout operations.
 The order lifecycle is `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY →
 DELIVERED`; reads do not advance an order.
+The signed-in order owner can manually simulate the restaurant and delivery
+updates from order history or Track Order. Each action advances exactly one
+step; there is no automatic delivery or real restaurant integration.
 
 > **Evaluation endpoint warning:** `/api/eval/token` creates synthetic users.
 > It returns `404` unless the backend process has `TWIGGY_EVAL_TOKEN` set, and

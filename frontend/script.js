@@ -7,6 +7,8 @@ const chatSection = document.getElementById("chat-section");
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
 const authTitle = document.getElementById("auth-title");
+const authSubtitle = document.getElementById("auth-subtitle");
+const authTogglePrompt = document.getElementById("auth-toggle-prompt");
 const authToggleButton = document.getElementById("auth-toggle-button");
 const loginMessage = document.getElementById("login-message");
 const logoutButton = document.getElementById("logout-btn");
@@ -34,6 +36,25 @@ const orderHistoryMessage = document.getElementById("order-history-message");
 const trackOrderButton = document.getElementById("track-order-btn");
 const trackOrderIdInput = document.getElementById("track-order-id");
 const trackedOrder = document.getElementById("tracked-order");
+
+const ORDER_STATUS_ACTIONS = {
+    PLACED: {
+        nextStatus: "ACCEPTED",
+        label: "Restaurant accepts order"
+    },
+    ACCEPTED: {
+        nextStatus: "PREPARING",
+        label: "Restaurant starts preparing"
+    },
+    PREPARING: {
+        nextStatus: "OUT_FOR_DELIVERY",
+        label: "Restaurant sends order for delivery"
+    },
+    OUT_FOR_DELIVERY: {
+        nextStatus: "DELIVERED",
+        label: "Simulate delivery completion"
+    }
+};
 
 // LOGIN TOKEN
 let accessToken = sessionStorage.getItem("twiggy_token");
@@ -141,8 +162,16 @@ function showLogin(message = "") {
 function setAuthMode(isSignup) {
     loginForm.hidden = isSignup;
     signupForm.hidden = !isSignup;
-    authTitle.textContent = isSignup ? "Create your Twiggy Genie account" : "Login to Twiggy Genie";
-    authToggleButton.textContent = isSignup ? "I already have an account" : "Create an account";
+    authTitle.textContent = isSignup ? "Create Account" : "Welcome Back!";
+    authSubtitle.textContent = isSignup
+        ? "Sign up to start your food journey"
+        : "Sign in to continue your food journey";
+    authTogglePrompt.textContent = isSignup ? "Already have an account?" : "Don't have an account?";
+    authToggleButton.textContent = isSignup ? "Log in" : "Sign up";
+    authToggleButton.setAttribute(
+        "aria-label",
+        isSignup ? "I already have an account" : "Create an account"
+    );
     authToggleButton.setAttribute("aria-controls", isSignup ? "login-form" : "signup-form");
     loginMessage.textContent = "";
 }
@@ -927,6 +956,8 @@ async function loadOrderHistory() {
                     entry.appendChild(line);
                 });
 
+                renderOrderStatusAction(order, entry);
+
                 if (!["OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"].includes(order.status)) {
                     const cancelButton = document.createElement("button");
                     cancelButton.type = "button";
@@ -943,6 +974,63 @@ async function loadOrderHistory() {
     } catch (error) {
         console.error("Order history error:", error);
         orderHistory.textContent = `⚠️ ${error.message}`;
+    }
+}
+
+function renderOrderStatusAction(order, container) {
+    const action = ORDER_STATUS_ACTIONS[order.status];
+    if (!action) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button-secondary";
+    button.textContent = `${action.label}: ${action.nextStatus}`;
+    button.addEventListener("click", () => {
+        advanceOrderStatus(order.order_id, action.nextStatus, button);
+    });
+    container.appendChild(button);
+}
+
+async function advanceOrderStatus(orderId, expectedStatus, button) {
+    button.disabled = true;
+    orderHistoryMessage.textContent = "";
+
+    try {
+        const data = await requestJSON(
+            `/orders/${encodeURIComponent(orderId)}/advance`,
+            { method: "POST" },
+            "Unable to update the order status."
+        );
+        const updatedOrder = data && data.order;
+
+        if (
+            !updatedOrder ||
+            updatedOrder.order_id !== orderId ||
+            updatedOrder.status !== expectedStatus
+        ) {
+            throw new Error("The updated order status could not be verified.");
+        }
+
+        trackOrderIdInput.value = orderId;
+        renderTrackedOrder(updatedOrder);
+        orderHistoryMessage.textContent =
+            `Simulated order status updated to ${updatedOrder.status}.`;
+        await loadOrderHistory();
+    } catch (error) {
+        console.error("Order status update error:", error);
+        const message = `⚠️ ${error.message}`;
+        orderHistoryMessage.textContent = message;
+
+        if (trackOrderIdInput.value.trim() === orderId) {
+            const errorMessage = document.createElement("p");
+            errorMessage.className = "feedback";
+            errorMessage.textContent = message;
+            trackedOrder.appendChild(errorMessage);
+        }
+
+        if (button.isConnected) {
+            button.disabled = false;
+        }
     }
 }
 
@@ -975,6 +1063,25 @@ async function cancelOrder(orderId, button) {
     }
 }
 
+function renderTrackedOrder(order) {
+    trackedOrder.replaceChildren();
+
+    const details = [
+        `Order ID: ${order.order_id}`,
+        `Total: ₹${order.total}`,
+        `Status: ${order.status}`,
+        `Date: ${new Date(order.created_at).toLocaleString()}`
+    ];
+
+    details.forEach(text => {
+        const line = document.createElement("p");
+        line.textContent = text;
+        trackedOrder.appendChild(line);
+    });
+
+    renderOrderStatusAction(order, trackedOrder);
+}
+
 // TRACK ORDER
 async function trackOrder() {
     const orderId = trackOrderIdInput.value.trim();
@@ -1001,20 +1108,7 @@ async function trackOrder() {
             throw new Error(apiError(data, "Unable to track order."));
         }
 
-        trackedOrder.replaceChildren();
-
-        const details = [
-            `Order ID: ${data.order_id}`,
-            `Total: ₹${data.total}`,
-            `Status: ${data.status}`,
-            `Date: ${new Date(data.created_at).toLocaleString()}`
-        ];
-
-        details.forEach(text => {
-            const line = document.createElement("p");
-            line.textContent = text;
-            trackedOrder.appendChild(line);
-        });
+        renderTrackedOrder(data);
     } catch (error) {
         console.error("Track order error:", error);
         trackedOrder.textContent = `⚠️ ${error.message}`;
@@ -1158,6 +1252,8 @@ async function placeOrder(
             total
         );
 
+        trackOrderIdInput.value = data.order_id;
+        await trackOrder();
         await viewCart();
         await loadOrderHistory();
 

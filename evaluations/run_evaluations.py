@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
+import hashlib
 import json
 import logging
 import math
@@ -23,6 +25,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS_PATH = Path(__file__).with_name("scenarios.json")
+INTENTS_PATH = ROOT / "twiggy_genie_v1" / "intents.json"
 REPORT_JSON_PATH = Path(__file__).with_name("report.json")
 REPORT_MARKDOWN_PATH = Path(__file__).with_name("report.md")
 _ACTIVE_TOOL_CALLS: list[str] | None = None
@@ -34,12 +37,174 @@ def load_scenarios(path: Path = SCENARIOS_PATH) -> list[dict[str, Any]]:
     if not isinstance(scenarios, list) or len(scenarios) < 25:
         raise ValueError("The evaluation suite must contain at least 25 scenarios")
 
+    source_dataset = payload.get("source_dataset")
+    intent_scenarios = payload.get("source_intent_scenarios", [])
+    if source_dataset:
+        source_intents = load_source_intents(
+            (path.parent / source_dataset).resolve()
+        )
+        intents_by_id = {intent["id"]: intent for intent in source_intents}
+        templates_by_id = {
+            scenario.get("id"): scenario for scenario in scenarios
+        }
+        mapped_intent_ids = {
+            intent_id
+            for scenario in scenarios
+            for intent_id in scenario.get("source_intent_ids", [])
+        }
+        if not isinstance(intent_scenarios, list):
+            raise ValueError("source_intent_scenarios must be a list")
+
+        for definition in intent_scenarios:
+            intent_id = definition.get("source_intent_id")
+            template_id = definition.get("template_id")
+            intent = intents_by_id.get(intent_id)
+            template = templates_by_id.get(template_id) if template_id else None
+            if intent is None:
+                raise ValueError(
+                    f"Unknown source intent id in scenario definition: {intent_id}"
+                )
+            if template_id and template is None:
+                raise ValueError(
+                    f"Unknown source intent scenario template: {template_id}"
+                )
+            if intent_id in mapped_intent_ids:
+                raise ValueError(
+                    f"Source intent id {intent_id} is mapped more than once"
+                )
+
+            if template is None:
+                scenario = {
+                    "id": f"source-intent-{intent_id:02d}",
+                    "source_intent_ids": [intent_id],
+                    "category": definition["category"],
+                    "intent": intent["text"],
+                    "source_expect": intent.get("expect", {}),
+                    "profile": {
+                        **definition.get("profile", {}),
+                        **intent.get("profile", {})
+                    },
+                    "constraint": definition.get("constraint"),
+                    "steps": copy.deepcopy(definition["steps"])
+                }
+            else:
+                scenario = copy.deepcopy(template)
+                scenario["id"] = f"source-intent-{intent_id:02d}"
+                scenario["source_intent_ids"] = [intent_id]
+                scenario["intent"] = intent["text"]
+                scenario["source_expect"] = intent.get("expect", {})
+                scenario["profile"] = {
+                    **template.get("profile", {}),
+                    **intent.get("profile", {})
+                }
+            agent_steps = [
+                step for step in scenario["steps"]
+                if step.get("action") == "agent"
+            ]
+            if not agent_steps:
+                raise ValueError(
+                    f"Template {template_id} has no agent step"
+                )
+            agent_step = agent_steps[0]
+            agent_step["message"] = intent["text"]
+            city = intent.get("profile", {}).get("city")
+            if not city:
+                raise ValueError(
+                    f"Source intent id {intent_id} has no city"
+                )
+            script = agent_step.setdefault("script", [])
+            if not any(
+                item.get("tool") == "search_restaurants"
+                for item in script
+            ):
+                script.insert(
+                    0,
+                    {
+                        "tool": "search_restaurants",
+                        "arguments": {"city": city, "cuisine": ""}
+                    }
+                )
+            agent_expect = agent_step.setdefault("expect", {})
+            agent_expect.setdefault("tool_result_contains", city)
+            scenarios.append(scenario)
+            mapped_intent_ids.add(intent_id)
+
+        missing_intents = set(intents_by_id) - mapped_intent_ids
+        if missing_intents:
+            raise ValueError(
+                "Source intents are not mapped to scenarios: "
+                + ", ".join(str(value) for value in sorted(missing_intents))
+            )
+
     identifiers = [scenario.get("id") for scenario in scenarios]
     if any(not isinstance(value, str) or not value for value in identifiers):
         raise ValueError("Every scenario must have a non-empty id")
     if len(set(identifiers)) != len(identifiers):
         raise ValueError("Scenario ids must be unique")
     return scenarios
+
+
+def load_source_intents(path: Path = INTENTS_PATH) -> list[dict[str, Any]]:
+    intents = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(intents, list):
+        raise ValueError("The source intent dataset must be a list")
+
+    identifiers = [intent.get("id") for intent in intents]
+    if any(
+        not isinstance(value, int) or isinstance(value, bool)
+        for value in identifiers
+    ):
+        raise ValueError("Every source intent must have an integer id")
+    if len(set(identifiers)) != len(identifiers):
+        raise ValueError("Source intent ids must be unique")
+    return intents
+
+
+def build_source_intent_inventory(
+    intents: list[dict[str, Any]],
+    scenarios: list[dict[str, Any]]
+) -> dict[str, Any]:
+    scenario_ids_by_intent: dict[int, list[str]] = {}
+    known_intent_ids = {intent["id"] for intent in intents}
+
+    for scenario in scenarios:
+        for intent_id in scenario.get("source_intent_ids", []):
+            if intent_id not in known_intent_ids:
+                raise ValueError(
+                    f"Scenario {scenario['id']} references unknown "
+                    f"source intent id {intent_id}"
+                )
+            scenario_ids_by_intent.setdefault(intent_id, []).append(
+                scenario["id"]
+            )
+
+    inventory = [
+        {
+            "id": intent["id"],
+            "text": intent.get("text", ""),
+            "profile": intent.get("profile", {}),
+            "expect": intent.get("expect", {}),
+            "scenario_ids": scenario_ids_by_intent.get(intent["id"], [])
+        }
+        for intent in intents
+    ]
+    linked_ids = [
+        item["id"] for item in inventory if item["scenario_ids"]
+    ]
+    unlinked_ids = [
+        item["id"] for item in inventory if not item["scenario_ids"]
+    ]
+
+    return {
+        "source_path": INTENTS_PATH.relative_to(ROOT).as_posix(),
+        "sha256": hashlib.sha256(INTENTS_PATH.read_bytes()).hexdigest(),
+        "count": len(inventory),
+        "ids": [item["id"] for item in inventory],
+        "directly_mapped_count": len(linked_ids),
+        "directly_mapped_ids": linked_ids,
+        "unmapped_ids": unlinked_ids,
+        "intents": inventory
+    }
 
 
 def calculate_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -886,8 +1051,13 @@ async def _run_all(
     }
 
 
+def _markdown_cell(value: Any) -> str:
+    return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
 def _markdown_report(report: dict[str, Any]) -> str:
     metrics = report["metrics"]
+    intent_inventory = report["source_intent_inventory"]
     lines = [
         "# Twiggy Genie Stage 7 Evaluation Report",
         "",
@@ -922,11 +1092,57 @@ def _markdown_report(report: dict[str, Any]) -> str:
         "Live provider cost is not reported as zero: no real provider request "
         "was made, so live usage and cost are unavailable.",
         "",
+        "## Supplied intent inventory",
+        "",
+        f"- Source dataset: `{intent_inventory['source_path']}`",
+        f"- Source intents identified: {intent_inventory['count']}",
+        f"- Dataset SHA-256: `{intent_inventory['sha256']}`",
+        (
+            f"- Directly mapped to scenarios: "
+            f"{intent_inventory['directly_mapped_count']}/"
+            f"{intent_inventory['count']} "
+            f"(IDs {', '.join(map(str, intent_inventory['directly_mapped_ids']))})"
+        ),
+        (
+            f"- Not individually mapped to a scenario: "
+            f"{len(intent_inventory['unmapped_ids'])} "
+            f"(IDs {', '.join(map(str, intent_inventory['unmapped_ids'])) or 'none'})"
+        ),
+        (
+            "Only directly mapped intents are claimed as individually exercised; "
+            "the scenario success rate below is over executed scenarios, not all "
+            "source intent records."
+        ),
+        "",
+        "| ID | Profile | Supplied intent | Expected constraints | Scenario(s) |",
+        "|---:|---|---|---|---|"
+    ]
+    for intent in intent_inventory["intents"]:
+        profile = json.dumps(
+            intent["profile"],
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":")
+        )
+        expected = json.dumps(
+            intent["expect"],
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":")
+        )
+        lines.append(
+            f"| {intent['id']} | {_markdown_cell(profile)} | "
+            f"{_markdown_cell(intent['text'])} | "
+            f"{_markdown_cell(expected)} | "
+            f"{_markdown_cell(', '.join(intent['scenario_ids']) or 'not mapped')} |"
+        )
+    lines.extend([
+        "",
         "## Scenario results",
         "",
         "| Scenario | Category | Result | MCP calls | Latency (s) |",
         "|---|---|---:|---:|---:|"
-    ]
+    ])
     for record in report["scenarios"]:
         lines.append(
             f"| `{record['id']}` | {record['category']} | "
@@ -968,7 +1184,7 @@ def _markdown_report(report: dict[str, Any]) -> str:
         "- Synthetic users and a newly created temporary SQLite database only.",
         "- The live database `backend/twiggy.db` was not opened by this runner.",
         "- The supplied intent dataset was read but not modified.",
-        "- Browser E2E used its own temporary SQLite database; results are above."
+        "- Browser E2E was not run; no browser results are claimed."
     ])
     return "\n".join(lines) + "\n"
 
@@ -976,7 +1192,8 @@ def _markdown_report(report: dict[str, Any]) -> str:
 def _build_report(
     records: list[dict[str, Any]],
     live_status: dict[str, Any],
-    db_path: Path
+    db_path: Path,
+    source_intent_inventory: dict[str, Any]
 ) -> dict[str, Any]:
     metrics = calculate_metrics(records)
     return {
@@ -986,6 +1203,7 @@ def _build_report(
         "scenario_source": str(
             SCENARIOS_PATH.relative_to(ROOT)
         ).replace("\\", "/"),
+        "source_intent_inventory": source_intent_inventory,
         "metrics": metrics,
         "cost": {
             "mocked_provider_usd": 0.0,
@@ -1011,6 +1229,11 @@ def _build_report(
 
 async def run_evaluations() -> dict[str, Any]:
     scenarios = load_scenarios()
+    source_intents = load_source_intents()
+    source_intent_inventory = build_source_intent_inventory(
+        source_intents,
+        scenarios
+    )
     with tempfile.TemporaryDirectory(
         prefix="twiggy-stage7-eval-"
     ) as temp_directory:
@@ -1019,7 +1242,12 @@ async def run_evaluations() -> dict[str, Any]:
         if db_path.resolve() == live_path:
             raise RuntimeError("Temporary database resolved to live database")
         records, live_status = await _run_all(scenarios, db_path)
-        report = _build_report(records, live_status, db_path)
+        report = _build_report(
+            records,
+            live_status,
+            db_path,
+            source_intent_inventory
+        )
         REPORT_JSON_PATH.write_text(
             json.dumps(report, indent=2, ensure_ascii=True) + "\n",
             encoding="utf-8"

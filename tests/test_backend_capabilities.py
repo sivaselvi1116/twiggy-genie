@@ -453,6 +453,20 @@ def test_lifecycle_transitions_persist_sequentially_and_tracking_is_read_only(
             ).fetchone()["status"]
         assert saved_status == expected_status
 
+        tracked = client.get(
+            f"/api/orders/{order_id}",
+            headers=headers
+        )
+        assert tracked.status_code == 200
+        assert tracked.json()["status"] == expected_status
+
+        history = client.get("/api/orders", headers=headers)
+        assert history.status_code == 200
+        assert next(
+            order for order in history.json()
+            if order["order_id"] == order_id
+        )["status"] == expected_status
+
     already_delivered = client.post(
         f"/api/orders/{order_id}/advance",
         headers=headers
@@ -477,3 +491,39 @@ def test_lifecycle_transitions_persist_sequentially_and_tracking_is_read_only(
             "SELECT status FROM orders WHERE order_id = ?",
             (order_id,)
         ).fetchone()["status"] == "UNKNOWN"
+
+
+def test_cancelled_orders_cannot_advance(isolated_database, client):
+    user_id = create_user("cancelled-lifecycle@example.test")
+    headers = token_headers(user_id)
+    order_id = "isolated-cancelled-lifecycle-order"
+
+    with auth.get_db() as connection:
+        connection.execute(
+            """
+            INSERT INTO orders
+                (order_id, user_id, total, items, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                order_id,
+                user_id,
+                100,
+                "[]",
+                "CANCELLED",
+                datetime.now(timezone.utc).isoformat()
+            )
+        )
+
+    response = client.post(
+        f"/api/orders/{order_id}/advance",
+        headers=headers
+    )
+    assert response.status_code == 400
+
+    with auth.get_db() as connection:
+        saved_status = connection.execute(
+            "SELECT status FROM orders WHERE order_id = ?",
+            (order_id,)
+        ).fetchone()["status"]
+    assert saved_status == "CANCELLED"

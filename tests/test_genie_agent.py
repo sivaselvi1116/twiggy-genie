@@ -1,6 +1,7 @@
 import asyncio
 import json
 import math
+import os
 from contextlib import asynccontextmanager
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -256,6 +257,32 @@ def test_agent_reports_missing_provider_configuration(monkeypatch):
 
     assert missing_key.value.status_code == 503
     assert "OPENAI_API_KEY" in missing_key.value.detail
+
+
+def test_agent_loads_backend_dotenv_without_overriding_process_environment(
+    tmp_path,
+    monkeypatch
+):
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "OPENAI_API_KEY=local-test-key\n",
+        encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        genie,
+        "__file__",
+        str(tmp_path / "genie_agent.py")
+    )
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    genie._load_backend_environment()
+
+    assert genie.is_openai_api_key_configured()
+
+    monkeypatch.setenv("OPENAI_API_KEY", "process-environment-test-key")
+    genie._load_backend_environment()
+
+    assert os.environ["OPENAI_API_KEY"] == "process-environment-test-key"
 
 
 def test_agent_status_reports_key_presence_without_revealing_value(

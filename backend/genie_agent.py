@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 import httpx
 import openai
+from dotenv import load_dotenv
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from mcp import ClientSession
@@ -26,6 +27,13 @@ from backend.cart import check_food_safety
 
 
 logger = logging.getLogger(__name__)
+
+
+def _load_backend_environment() -> None:
+    load_dotenv(Path(__file__).with_name(".env"), override=False)
+
+
+_load_backend_environment()
 
 DEFAULT_MODEL = "gpt-6-luna"
 DEFAULT_MCP_URL = "http://127.0.0.1:8001/mcp"

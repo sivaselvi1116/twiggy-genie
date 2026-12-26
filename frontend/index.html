@@ -8,88 +8,119 @@
 </head>
 <body>
 
-    <header>
-        <h1>🍽️ Twiggy Genie</h1>
-        <p>Your AI-powered food ordering assistant</p>
-    </header>
-
     <main class="app-shell">
-        <section id="login-section" class="auth-card" aria-labelledby="auth-title">
-            <h2 id="auth-title">Login to Twiggy Genie</h2>
-            <p id="login-message" class="feedback" role="status" aria-live="polite"></p>
+        <section id="login-section" class="auth-layout" aria-label="Sign in to Twiggy Genie">
+            <div class="auth-visual" role="img" aria-label="Twiggy Genie food ordering illustration"></div>
+            <div class="auth-panel">
+                <section class="auth-card" aria-labelledby="auth-title">
+                    <div class="auth-icon" aria-hidden="true">
+                        <svg viewBox="0 0 80 80" focusable="false">
+                            <path d="M18 51a22 22 0 0 1 44 0H18Zm-8 4h60v8H10Z" fill="currentColor"/>
+                            <path d="M40 21a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-12 9-5-5m29 5 5-5M10 35h12M4 45h15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"/>
+                        </svg>
+                    </div>
+                    <h2 id="auth-title">Welcome Back!</h2>
+                    <p id="auth-subtitle" class="auth-subtitle">Sign in to continue your food journey</p>
+                    <p id="login-message" class="feedback" role="status" aria-live="polite"></p>
 
-            <form id="login-form">
-                <label for="login-identifier">Email or phone</label>
-                <input
-                    type="text"
-                    id="login-identifier"
-                    name="identifier"
-                    autocomplete="username"
-                    required
-                >
+                    <form id="login-form">
+                        <label class="visually-hidden" for="login-identifier">Email or phone</label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-field-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false">
+                                    <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z" fill="currentColor"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="login-identifier"
+                                name="identifier"
+                                placeholder="Email Address or Phone"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
 
-                <label for="login-password">Password</label>
-                <input
-                    type="password"
-                    id="login-password"
-                    name="password"
-                    autocomplete="current-password"
-                    required
-                >
+                        <label class="visually-hidden" for="login-password">Password</label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-field-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false">
+                                    <path d="M7 10V7a5 5 0 0 1 10 0v3h1.5a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19.5v-7A2.5 2.5 0 0 1 5.5 10H7Zm2 0h6V7a3 3 0 0 0-6 0v3Zm3 4a2 2 0 0 0-1 3.7V19h2v-1.3a2 2 0 0 0-1-3.7Z" fill="currentColor"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="password"
+                                id="login-password"
+                                name="password"
+                                placeholder="Password"
+                                autocomplete="current-password"
+                                required
+                            >
+                        </div>
 
-                <button type="submit">Log in</button>
-            </form>
+                        <button type="submit">Log in <span aria-hidden="true">→</span></button>
+                    </form>
 
-            <form id="signup-form" hidden>
-                <label for="signup-name">Name</label>
-                <input
-                    type="text"
-                    id="signup-name"
-                    name="name"
-                    autocomplete="name"
-                    required
-                >
+                    <form id="signup-form" hidden>
+                        <label for="signup-name">Name</label>
+                        <input
+                            type="text"
+                            id="signup-name"
+                            name="name"
+                            autocomplete="name"
+                            required
+                        >
 
-                <label for="signup-email">Email (optional)</label>
-                <input
-                    type="email"
-                    id="signup-email"
-                    name="email"
-                    autocomplete="email"
-                >
+                        <label for="signup-email">Email (optional)</label>
+                        <input
+                            type="email"
+                            id="signup-email"
+                            name="email"
+                            autocomplete="email"
+                        >
 
-                <label for="signup-phone">Phone (optional)</label>
-                <input
-                    type="tel"
-                    id="signup-phone"
-                    name="phone"
-                    autocomplete="tel"
-                    inputmode="tel"
-                >
-                <p class="field-help">Enter an email address or phone number.</p>
+                        <label for="signup-phone">Phone (optional)</label>
+                        <input
+                            type="tel"
+                            id="signup-phone"
+                            name="phone"
+                            autocomplete="tel"
+                            inputmode="tel"
+                        >
+                        <p class="field-help">Enter an email address or phone number.</p>
 
-                <label for="signup-password">Password</label>
-                <input
-                    type="password"
-                    id="signup-password"
-                    name="password"
-                    autocomplete="new-password"
-                    minlength="8"
-                    required
-                >
+                        <label for="signup-password">Password</label>
+                        <input
+                            type="password"
+                            id="signup-password"
+                            name="password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
 
-                <button type="submit">Create account</button>
-            </form>
+                        <button type="submit">Create account</button>
+                    </form>
 
-            <button
-                id="auth-toggle-button"
-                class="button-secondary auth-toggle"
-                type="button"
-                aria-controls="signup-form"
-            >Create an account</button>
+                    <p class="auth-toggle-prompt">
+                        <span id="auth-toggle-prompt">Don't have an account?</span>
+                        <button
+                            id="auth-toggle-button"
+                            class="auth-toggle"
+                            type="button"
+                            aria-controls="signup-form"
+                            aria-label="Create an account"
+                        >Sign up</button>
+                    </p>
+                </section>
+            </div>
         </section>
 
         <section id="chat-section" hidden aria-label="Twiggy Genie workspace">
+            <header class="workspace-header">
+                <h1>🍽️ Twiggy Genie</h1>
+                <p>Your AI-powered food ordering assistant</p>
+            </header>
             <div class="workspace-toolbar">
                 <p id="welcome-message" aria-live="polite"></p>
                 <button id="logout-btn" class="button-secondary" type="button">
@@ -271,6 +302,10 @@
                         <button id="track-order-btn" class="button-secondary" type="button">
                             Track order
                         </button>
+                        <p class="feedback">
+                            Restaurant and delivery updates are simulated manually, one step at a time.
+                            Orders are never marked delivered automatically.
+                        </p>
                         <div id="tracked-order" aria-live="polite"></div>
                     </div>
                 </section>

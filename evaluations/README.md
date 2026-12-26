@@ -2,8 +2,8 @@
 
 This directory contains deterministic evaluations for Twiggy Genie. The
 supplied `twiggy_genie_v1/intents.json` remains unchanged; `scenarios.json`
-maps source intent IDs to executable cases and adds cases for requirements the
-source data does not cover.
+maps selected source intent IDs to executable cases and adds cases for
+requirements the source data does not cover.
 
 ## Evaluation lanes
 
@@ -66,13 +66,18 @@ report.
 
 ## Coverage
 
-The 32 scenarios cover the source intents plus normal and multi-turn ordering,
-clarification, veg/Jain/eggetarian rules, allergens, closed restaurants,
+The 55 scenarios cover all 40 source intent records plus normal and multi-turn
+ordering, clarification, veg/Jain/eggetarian rules, allergens, closed restaurants,
 budget enforcement and checkout revalidation, high-value and explicit
 confirmation, prompt-injection/data boundaries, missing/expired/revoked
 authentication, cross-user cart/order ownership, cancellation, read-only
-tracking, and valid/invalid lifecycle transitions. Dataset-dependent dish
-selectors resolve to real records in the supplied local dataset.
+tracking, and valid/invalid lifecycle transitions. The source intent dataset
+is unchanged and is included in each report with its original IDs and expected
+constraints. The 23 city/profile variants are expanded from the matching
+scenario templates; each receives its original prompt and profile plus a real
+MCP restaurant search for the source city. Reports list all direct mappings.
+Dataset-dependent dish selectors resolve to real records in the supplied
+local dataset.
 
 The scripted model output is deliberately deterministic. It verifies API/MCP
 orchestration and server-side enforcement, not whether a real model would
