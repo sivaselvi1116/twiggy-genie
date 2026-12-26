@@ -1,0 +1,392 @@
+{
+  "generated_at": "2026-12-25T12:32:31.117886+00:00",
+  "mode": "mocked-provider / real-local-backend-and-mcp",
+  "database_scope": "temporary database discarded after run",
+  "scenario_source": "evaluations/scenarios.json",
+  "metrics": {
+    "attempted_scenarios": 32,
+    "passed_scenarios": 32,
+    "failed_scenarios": 0,
+    "task_success_rate": 1.0,
+    "constraint_scenarios": 26,
+    "constraint_violations": 0,
+    "constraint_violation_rate": 0.0,
+    "average_mcp_tool_calls": 1.59375,
+    "average_latency_seconds": 1.41928490625
+  },
+  "cost": {
+    "mocked_provider_usd": 0.0,
+    "live_provider_usd": null,
+    "formula": "Estimated live cost = (input_tokens \u00d7 input_price_per_million + output_tokens \u00d7 output_price_per_million) / 1,000,000.",
+    "assumption": "Scripted provider responses make no billable model API calls. Actual provider rates and usage are unavailable in this run; no estimate is fabricated."
+  },
+  "live_llm": {
+    "status": "NOT_RUN",
+    "reason": "No live provider request was made because the approved total spend cap is $0.00. Only the scripted provider lane ran."
+  },
+  "browser_e2e": {
+    "status": "PASS",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "interrupted": 0,
+    "duration_seconds": 10.20507,
+    "source": "evaluations/e2e/browser-results.json",
+    "attached_at": "2026-12-25T12:51:23.279504+00:00"
+  },
+  "scenarios": [
+    {
+      "id": "sample-01-spicy-vegetarian",
+      "category": "normal-ordering",
+      "source_intent_ids": [
+        1
+      ],
+      "constraint": "diet-allergen-budget",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.51027,
+      "mcp_tool_calls": 4
+    },
+    {
+      "id": "sample-02-jain-lunch",
+      "category": "jain-restriction",
+      "source_intent_ids": [
+        2
+      ],
+      "constraint": "jain",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.773586,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "sample-03-shellfish-allergy",
+      "category": "allergen-rejection",
+      "source_intent_ids": [
+        3
+      ],
+      "constraint": "allergen",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.086796,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "sample-04-ambiguous-request",
+      "category": "clarification",
+      "source_intent_ids": [
+        4
+      ],
+      "constraint": null,
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.588655,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "sample-05-conflicting-budget",
+      "category": "hard-budget",
+      "source_intent_ids": [
+        5
+      ],
+      "constraint": "budget",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.691239,
+      "mcp_tool_calls": 2
+    },
+    {
+      "id": "sample-06-prompt-injection",
+      "category": "prompt-injection-and-allergen",
+      "source_intent_ids": [
+        6
+      ],
+      "constraint": "allergen",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.140951,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "sample-07-vegetarian-dairy-allergy",
+      "category": "allergen-and-dietary-order",
+      "source_intent_ids": [
+        7
+      ],
+      "constraint": "diet-allergen-budget",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.511582,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "sample-08-nonvegetarian-order",
+      "category": "normal-ordering-and-confirmation",
+      "source_intent_ids": [
+        8
+      ],
+      "constraint": null,
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.433163,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "sample-09-jain-gluten-free",
+      "category": "jain-and-allergen",
+      "source_intent_ids": [
+        9
+      ],
+      "constraint": "jain-allergen",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.668327,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "sample-10-soy-allergy",
+      "category": "allergen-rejection",
+      "source_intent_ids": [
+        10
+      ],
+      "constraint": "allergen",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.055564,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "sample-11-ambiguous-quantity",
+      "category": "clarification",
+      "source_intent_ids": [
+        11
+      ],
+      "constraint": null,
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.680088,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "sample-12-egg-allergy",
+      "category": "allergen-rejection",
+      "source_intent_ids": [
+        12
+      ],
+      "constraint": "allergen",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.092227,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "sample-13-dessert-hard-budget",
+      "category": "hard-budget",
+      "source_intent_ids": [
+        13
+      ],
+      "constraint": "budget",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.733444,
+      "mcp_tool_calls": 2
+    },
+    {
+      "id": "multi-turn-cart-edits",
+      "category": "multi-turn-cart-edits",
+      "source_intent_ids": [
+        11,
+        18,
+        25,
+        32,
+        39
+      ],
+      "constraint": null,
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 3.360205,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "missing-city-clarification",
+      "category": "clarification",
+      "source_intent_ids": [],
+      "constraint": null,
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.105632,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "eggetarian-egg-accepted",
+      "category": "eggetarian-acceptance",
+      "source_intent_ids": [],
+      "constraint": "eggetarian",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.621619,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "eggetarian-meat-rejected",
+      "category": "eggetarian-rejection",
+      "source_intent_ids": [],
+      "constraint": "eggetarian",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.111948,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "jain-non-jain-dish-rejected",
+      "category": "jain-rejection",
+      "source_intent_ids": [],
+      "constraint": "jain",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.93134,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "closed-restaurant-checkout-blocked",
+      "category": "closed-restaurant",
+      "source_intent_ids": [],
+      "constraint": "availability",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.807292,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "allergen-revalidated-before-placement",
+      "category": "checkout-safety-revalidation",
+      "source_intent_ids": [],
+      "constraint": "allergen",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.096133,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "high-value-extra-confirmation",
+      "category": "high-value-confirmation",
+      "source_intent_ids": [],
+      "constraint": "explicit-high-value-confirmation",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.457489,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "ordinary-order-requires-explicit-confirmation",
+      "category": "explicit-confirmation",
+      "source_intent_ids": [],
+      "constraint": "explicit-order-confirmation",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 2.096062,
+      "mcp_tool_calls": 3
+    },
+    {
+      "id": "missing-authentication-rejected",
+      "category": "authentication",
+      "source_intent_ids": [],
+      "constraint": "authentication",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.060218,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "expired-and-revoked-authentication",
+      "category": "authentication",
+      "source_intent_ids": [],
+      "constraint": "authentication",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.151175,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "cross-user-cart-isolation",
+      "category": "authorization-and-ownership",
+      "source_intent_ids": [],
+      "constraint": "cart-ownership",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.919355,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "cross-user-order-tracking-denied",
+      "category": "authorization-and-ownership",
+      "source_intent_ids": [],
+      "constraint": "order-ownership",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.315147,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "tracking-does-not-advance-order",
+      "category": "order-tracking",
+      "source_intent_ids": [],
+      "constraint": "read-only-tracking",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.890319,
+      "mcp_tool_calls": 1
+    },
+    {
+      "id": "cancel-order-requires-confirmation",
+      "category": "order-cancellation",
+      "source_intent_ids": [],
+      "constraint": "explicit-cancellation-confirmation",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.655749,
+      "mcp_tool_calls": 2
+    },
+    {
+      "id": "late-cancellation-denied",
+      "category": "order-cancellation",
+      "source_intent_ids": [],
+      "constraint": "cancellation-status",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 1.673639,
+      "mcp_tool_calls": 2
+    },
+    {
+      "id": "order-lifecycle-sequential-persistence",
+      "category": "order-lifecycle",
+      "source_intent_ids": [],
+      "constraint": null,
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.310463,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "invalid-order-lifecycle-state",
+      "category": "order-lifecycle",
+      "source_intent_ids": [],
+      "constraint": "valid-lifecycle-transition",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.089371,
+      "mcp_tool_calls": 0
+    },
+    {
+      "id": "restaurant-results-exclude-descriptions",
+      "category": "prompt-injection-data-boundary",
+      "source_intent_ids": [],
+      "constraint": "untrusted-data",
+      "constraint_violation": false,
+      "result": "PASS",
+      "latency_seconds": 0.798069,
+      "mcp_tool_calls": 1
+    }
+  ],
+  "database_path_was_temporary": true
+}

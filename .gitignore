@@ -1,0 +1,107 @@
+# Environment configuration and credentials
+.env
+.env.*
+*.env
+*.env.*
+secrets/
+**/secrets/
+secrets.*
+*.secret
+*.secrets
+credentials.*
+*_credentials.*
+*api_key*
+*api-key*
+*apikey*
+openai_key.*
+*.token
+token.txt
+**/token.txt
+token.json
+tokens.json
+access_token.txt
+refresh_token.txt
+.npmrc
+.pypirc
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.cache/
+cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+
+# SQLite databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+*.bak
+*.backup
+*.dump
+
+# Logs and temporary files
+*.log
+*.log.*
+logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+*.orig
+*.rej
+
+# Generated transient test reports and cache outputs
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+junit.xml
+pytestdebug.log
+test-results/
+playwright-report/
+blob-report/
+
+# Node dependencies and logs
+node_modules/
+npm-debug.log*
+
+# IDE and operating-system temporary files
+.idea/
+.vs/
+.history/
+.vscode/.history/
+.vscode-test/
+*.suo
+*.user
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build output
+build/
+dist/

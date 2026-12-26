@@ -1,0 +1,130 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\evaluations\\e2e\\playwright.config.js",
+    "rootDir": "C:/Users/HP/Downloads/1797832421911-twiggy_genie_v1 (1)/evaluations/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\evaluations\\e2e\\browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "C:/Users/HP/Downloads/1797832421911-twiggy_genie_v1 (1)/evaluations/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/HP/Downloads/1797832421911-twiggy_genie_v1 (1)/evaluations/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "frontend.spec.js"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.55.0",
+    "workers": 1,
+    "webServer": {
+      "command": "\"C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\venv\\Scripts\\python.exe\" -m uvicorn backend.main:app --host 127.0.0.1 --port 8012 --log-level critical",
+      "cwd": "C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)",
+      "url": "http://127.0.0.1:8012/health",
+      "reuseExistingServer": false,
+      "timeout": 30000,
+      "env": {
+        "PATH": "C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\evaluations\\e2e\\node_modules\\.bin;C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\evaluations\\node_modules\\.bin;C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\node_modules\\.bin;C:\\Users\\HP\\Downloads\\node_modules\\.bin;C:\\Users\\HP\\node_modules\\.bin;C:\\Users\\node_modules\\.bin;C:\\node_modules\\.bin;C:\\Program Files\\nodejs\\node_modules\\npm\\node_modules\\@npmcli\\run-script\\lib\\node-gyp-bin;C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.12.101-hotspot\\bin;C:\\Program Files\\Common Files\\Oracle\\Java\\javapath;C:\\Program Files\\Eclipse Adoptium\\jre-8.0.462.8-hotspot\\bin;C:\\windows\\system32;C:\\windows;C:\\windows\\System32\\Wbem;C:\\windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\windows\\System32\\OpenSSH\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\nodejs\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python312\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python314\\Scripts\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python314\\;C:\\Users\\HP\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\HP\\AppData\\Roaming\\npm;C:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\copilot-shim;c:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\5333c1dd67\\resources\\app\\node_modules.asar.unpacked\\@vscode\\ripgrep-universal\\bin\\win32-x64;c:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\5333c1dd67\\resources\\app\\node_modules.asar.unpacked\\@microsoft\\copilot-sdk-win32-x64\\ripgrep\\bin\\win32-x64",
+        "Path": "C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\evaluations\\e2e\\node_modules\\.bin;C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\evaluations\\node_modules\\.bin;C:\\Users\\HP\\Downloads\\1797832421911-twiggy_genie_v1 (1)\\node_modules\\.bin;C:\\Users\\HP\\Downloads\\node_modules\\.bin;C:\\Users\\HP\\node_modules\\.bin;C:\\Users\\node_modules\\.bin;C:\\node_modules\\.bin;C:\\Program Files\\nodejs\\node_modules\\npm\\node_modules\\@npmcli\\run-script\\lib\\node-gyp-bin;C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.12.101-hotspot\\bin;C:\\Program Files\\Common Files\\Oracle\\Java\\javapath;C:\\Program Files\\Eclipse Adoptium\\jre-8.0.462.8-hotspot\\bin;C:\\windows\\system32;C:\\windows;C:\\windows\\System32\\Wbem;C:\\windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\windows\\System32\\OpenSSH\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\nodejs\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python312\\Scripts\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python312\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python314\\Scripts\\;C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python314\\;C:\\Users\\HP\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\HP\\AppData\\Roaming\\npm;C:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\copilot-shim;c:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\5333c1dd67\\resources\\app\\node_modules.asar.unpacked\\@vscode\\ripgrep-universal\\bin\\win32-x64;c:\\Users\\HP\\AppData\\Local\\Programs\\Microsoft VS Code\\5333c1dd67\\resources\\app\\node_modules.asar.unpacked\\@microsoft\\copilot-sdk-win32-x64\\ripgrep\\bin\\win32-x64",
+        "SystemRoot": "C:\\windows",
+        "WINDIR": "C:\\windows",
+        "TEMP": "C:\\Users\\HP\\AppData\\Local\\Temp",
+        "TMP": "C:\\Users\\HP\\AppData\\Local\\Temp",
+        "PATHEXT": ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL",
+        "TWIGGY_DB_PATH": "C:\\Users\\HP\\AppData\\Local\\Temp\\twiggy-stage7-browser-9PwSfS\\browser-e2e.sqlite3",
+        "OPENAI_API_KEY": "",
+        "OPENAI_MODEL": "gpt-6-luna"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "frontend.spec.js",
+      "file": "frontend.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "signup through checkout, order actions, and revoked-session handling",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2713,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-25T12:26:41.647Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b8927c7c7abd922a0b01-a6912f14f612ad97791e",
+          "file": "frontend.spec.js",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-25T12:26:34.998Z",
+    "duration": 10205.07,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

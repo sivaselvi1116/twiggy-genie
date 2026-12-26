@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twiggy Genie - AI Food Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>🍽️ Twiggy Genie</h1>
+        <p>Your AI-powered food ordering assistant</p>
+    </header>
+
+    <main class="app-shell">
+        <section id="login-section" class="auth-card" aria-labelledby="auth-title">
+            <h2 id="auth-title">Login to Twiggy Genie</h2>
+            <p id="login-message" class="feedback" role="status" aria-live="polite"></p>
+
+            <form id="login-form">
+                <label for="login-identifier">Email or phone</label>
+                <input
+                    type="text"
+                    id="login-identifier"
+                    name="identifier"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="login-password">Password</label>
+                <input
+                    type="password"
+                    id="login-password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">Log in</button>
+            </form>
+
+            <form id="signup-form" hidden>
+                <label for="signup-name">Name</label>
+                <input
+                    type="text"
+                    id="signup-name"
+                    name="name"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="signup-email">Email (optional)</label>
+                <input
+                    type="email"
+                    id="signup-email"
+                    name="email"
+                    autocomplete="email"
+                >
+
+                <label for="signup-phone">Phone (optional)</label>
+                <input
+                    type="tel"
+                    id="signup-phone"
+                    name="phone"
+                    autocomplete="tel"
+                    inputmode="tel"
+                >
+                <p class="field-help">Enter an email address or phone number.</p>
+
+                <label for="signup-password">Password</label>
+                <input
+                    type="password"
+                    id="signup-password"
+                    name="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <button type="submit">Create account</button>
+            </form>
+
+            <button
+                id="auth-toggle-button"
+                class="button-secondary auth-toggle"
+                type="button"
+                aria-controls="signup-form"
+            >Create an account</button>
+        </section>
+
+        <section id="chat-section" hidden aria-label="Twiggy Genie workspace">
+            <div class="workspace-toolbar">
+                <p id="welcome-message" aria-live="polite"></p>
+                <button id="logout-btn" class="button-secondary" type="button">
+                    Log out
+                </button>
+            </div>
+
+            <div class="workspace-grid">
+                <section class="panel search-panel" aria-labelledby="search-heading">
+                    <h2 id="search-heading">Find restaurants</h2>
+                    <form id="restaurant-search-form" class="form-grid">
+                        <div class="field">
+                            <label for="search-city">City</label>
+                            <input
+                                id="search-city"
+                                name="city"
+                                type="text"
+                                autocomplete="address-level2"
+                            >
+                        </div>
+                        <div class="field">
+                            <label for="search-cuisine">Cuisine</label>
+                            <input
+                                id="search-cuisine"
+                                name="cuisine"
+                                type="text"
+                                placeholder="e.g. South Indian"
+                            >
+                        </div>
+                        <div class="field">
+                            <label for="search-rating">Minimum rating</label>
+                            <select id="search-rating" name="min_rating">
+                                <option value="">Any rating</option>
+                                <option value="3">3+ stars</option>
+                                <option value="4">4+ stars</option>
+                                <option value="4.5">4.5+ stars</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="search-price-band">Maximum price band</label>
+                            <select id="search-price-band" name="max_price_band">
+                                <option value="">Any price band</option>
+                                <option value="1">Band 1</option>
+                                <option value="2">Band 2</option>
+                                <option value="3">Band 3</option>
+                                <option value="4">Band 4</option>
+                                <option value="5">Band 5</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="search-max-eta">Maximum ETA (minutes)</label>
+                            <input
+                                id="search-max-eta"
+                                name="max_eta_minutes"
+                                type="number"
+                                min="1"
+                                step="1"
+                            >
+                        </div>
+                        <div class="filter-options">
+                            <label class="check-field" for="search-open-only">
+                                <input id="search-open-only" name="open_only" type="checkbox">
+                                Open now
+                            </label>
+                            <label class="check-field" for="search-veg-only">
+                                <input id="search-veg-only" name="veg_only" type="checkbox">
+                                Vegetarian options
+                            </label>
+                        </div>
+                        <button id="search-button" type="submit">Search restaurants</button>
+                    </form>
+                    <p class="field-help">ETA is an estimate based on the backend's documented approximation.</p>
+                    <p id="restaurant-search-message" class="feedback" role="status" aria-live="polite"></p>
+                    <div id="restaurant-results" class="results-grid"></div>
+                </section>
+
+                <details id="profile-panel" class="panel profile-panel">
+                    <summary>Delivery and food preferences</summary>
+                    <form id="profile-form" class="form-grid">
+                        <div class="field">
+                            <label for="profile-city">City</label>
+                            <input id="profile-city" name="city" type="text" required autocomplete="address-level2">
+                        </div>
+                        <div class="field">
+                            <label for="profile-address">Delivery address</label>
+                            <input id="profile-address" name="address" type="text" required autocomplete="street-address">
+                        </div>
+                        <div class="field">
+                            <label for="profile-diet">Food preference</label>
+                            <select id="profile-diet" name="diet" required>
+                                <option value="veg">Vegetarian</option>
+                                <option value="nonveg">Non-vegetarian</option>
+                                <option value="eggetarian">Eggetarian</option>
+                                <option value="jain">Jain</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="profile-allergens">Allergens to avoid</label>
+                            <input
+                                id="profile-allergens"
+                                name="allergens"
+                                type="text"
+                                placeholder="Comma-separated, e.g. peanut, gluten"
+                            >
+                        </div>
+                        <div class="field">
+                            <label for="profile-budget">Default budget (₹)</label>
+                            <input
+                                id="profile-budget"
+                                name="budget"
+                                type="number"
+                                min="1"
+                                step="1"
+                                required
+                            >
+                        </div>
+                        <button id="save-profile-button" type="submit">Save preferences</button>
+                    </form>
+                    <p id="profile-message" class="feedback" role="status" aria-live="polite"></p>
+                </details>
+
+                <section class="panel chat-panel" aria-labelledby="chat-heading">
+                    <h2 id="chat-heading">Chat with Genie</h2>
+                    <div
+                        id="chat-box"
+                        class="chat-log"
+                        role="log"
+                        aria-label="Conversation with Twiggy Genie"
+                        aria-live="polite"
+                        aria-relevant="additions text"
+                    >
+                        <div class="message bot">
+                            Hello! 👋 Welcome to Twiggy Genie. What would you like to eat today?
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <label class="visually-hidden" for="user-input">Message Genie</label>
+                        <input
+                            type="text"
+                            id="user-input"
+                            placeholder="Ask for food or restaurant recommendations"
+                            autocomplete="off"
+                        >
+                        <button id="send-btn" type="button">Send</button>
+                    </div>
+                </section>
+
+                <section class="panel cart-panel" aria-labelledby="cart-heading">
+                    <h2 id="cart-heading">Your cart</h2>
+                    <button id="view-cart-btn" class="button-secondary" type="button">
+                        Refresh cart
+                    </button>
+                    <p id="cart-message" class="feedback" role="status" aria-live="polite"></p>
+                    <p id="cart-budget-message" class="feedback" role="status" aria-live="polite"></p>
+                    <div id="cart-box"></div>
+                    <button id="preview-order-btn" type="button">
+                        Preview order
+                    </button>
+                    <div id="order-preview" aria-live="polite"></div>
+                </section>
+
+                <section class="panel orders-panel" aria-labelledby="orders-heading">
+                    <h2 id="orders-heading">Orders</h2>
+                    <button id="order-history-btn" class="button-secondary" type="button">
+                        Refresh order history
+                    </button>
+                    <div id="order-history"></div>
+                    <p id="order-history-message" class="feedback" role="status" aria-live="polite"></p>
+
+                    <div class="order-tracking">
+                        <h3>Track an order</h3>
+                        <label for="track-order-id">Order ID</label>
+                        <input
+                            id="track-order-id"
+                            type="text"
+                            placeholder="Enter order ID"
+                            autocomplete="off"
+                        >
+                        <button id="track-order-btn" class="button-secondary" type="button">
+                            Track order
+                        </button>
+                        <div id="tracked-order" aria-live="polite"></div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
