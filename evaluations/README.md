@@ -12,7 +12,7 @@ source data does not cover.
 Run from the project root in PowerShell:
 
 ```powershell
-.\venv\Scripts\python.exe .\evaluations\run_evaluations.py
+.\.venv\Scripts\python.exe .\evaluations\run_evaluations.py
 ```
 
 This is the default and only enabled lane. The runner scripts model responses,
@@ -102,7 +102,7 @@ the existing Stage 7 report:
 
 ```powershell
 if ($LASTEXITCODE -eq 0) {
-    .\venv\Scripts\python.exe .\evaluations\run_evaluations.py `
+    .\.venv\Scripts\python.exe .\evaluations\run_evaluations.py `
         --attach-browser-results .\evaluations\e2e\browser-results.json
 } else {
     throw "Playwright E2E failed; see its output and browser-results.json."

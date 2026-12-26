@@ -7,10 +7,23 @@ their saved orders. A conversational Genie agent can use the same backend
 capabilities through a Streamable HTTP MCP server.
 
 > **Verification boundary:** The local backend, MCP, deterministic evaluation,
-> and browser-test results below are recorded evidence. Live LLM testing was
-> **not performed because `OPENAI_API_KEY` is not configured**. The AI lane used
-> scripted provider responses; it does not demonstrate real-model language
-> understanding.
+> and browser-test results below are recorded evidence. An earlier Genie
+> greeting request returned HTTP 200, but the available evidence does not
+> establish whether it reached a live provider. Live provider execution is
+> therefore **unverified**, and live restaurant-search verification is
+> **pending**. The Stage 7 AI lane used scripted provider responses; it does
+> not demonstrate real-model language understanding.
+
+## Problem statement
+
+Diners ordering from local restaurants often have to compare menus, prices,
+delivery constraints, and dietary or allergen needs across separate steps.
+That makes it easy to miss a restriction or exceed a budget before checkout.
+Twiggy Genie targets people who want a conversational way to discover
+restaurants and place orders while keeping those preferences in view. Its
+Genie uses MCP tools to access restaurant, cart, and order capabilities, while
+the backend remains responsible for authentication and validating restrictions
+and order rules.
 
 ## What it does
 
@@ -66,6 +79,25 @@ flowchart TD
 
 For the detailed component diagram and technology inventory, see
 [the architecture document](./.github/modernize/assessment/engines/facts/architecture-diagram.md).
+
+### End-to-end MCP workflow
+
+**Browser → Backend Genie → AI model → MCP tool → Backend validation →
+Response → User confirmation → Order**
+
+1. The browser sends an authenticated chat request to the backend Genie.
+2. The Genie sends the request and relevant context to the configured AI
+   model. The model may request an available MCP tool.
+3. The Genie calls that tool through the Streamable HTTP MCP server, forwarding
+   the user's bearer token in the HTTP authorization header.
+4. The MCP server calls the backend API. The backend validates authentication,
+   user ownership, dietary and allergen restrictions, budget, availability,
+   and applicable order rules.
+5. Tool results flow back through MCP and the Genie to the model; the
+   resulting response is returned to the browser.
+6. For ordering, the Genie presents a preview and waits for explicit user
+   confirmation. A separate placement request is validated by the backend,
+   which then persists the order.
 
 ## Technology stack
 
@@ -178,9 +210,25 @@ the profile before trying the ordering flow. The frontend's default API URL is
 
 The provider credential belongs only in the backend process environment or a
 local secret manager. Do not commit it, put it in frontend code, or paste it
-into logs. The configured default model is `gpt-6-luna`; `OPENAI_MODEL` can
-select another provider-supported model. No live provider request has been
-tested for this submission because `OPENAI_API_KEY` is not configured.
+into logs. To enter it without echoing it or saving it in a file, run this in
+the same PowerShell terminal that will start the backend:
+
+```powershell
+$secureKey = Read-Host "OpenAI API key" -AsSecureString
+$env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new("", $secureKey).Password
+Remove-Variable secureKey
+```
+
+This makes the key available to the backend process and its child processes
+from that terminal. After stopping the backend, clear it with
+`$env:OPENAI_API_KEY = $null`. For deployment, use an approved secret manager.
+Never print the environment variable or include its value in logs, source code,
+or screenshots.
+
+The configured default model is `gpt-6-luna`; `OPENAI_MODEL` can select another
+provider-supported model. The earlier greeting response's HTTP 200 does not by
+itself establish that a live provider request occurred. Live provider execution
+and live restaurant-search verification remain unverified/pending.
 
 ### Stop the local services
 
@@ -317,8 +365,9 @@ see [`mcp_server/README.md`](./mcp_server/README.md).
 - Keep `TWIGGY_EVAL_TOKEN` unset on public deployments; the evaluation helper
   is disabled by default and requires a separate secret when enabled.
 - Keep keys, bearer tokens, virtual environments, and SQLite data out of
-  source control. The audited root has no project-level `.gitignore`; verify
-  ignore rules before committing or sharing the project.
+  source control. The root [`.gitignore`](./.gitignore) excludes environment
+  files, secrets, virtual environments, SQLite databases, and transient
+  outputs; keep those rules in place and review ignore status before sharing.
 - Review provider data-retention terms before sending real user content to an
   LLM provider.
 
@@ -352,7 +401,17 @@ npm.cmd --prefix .\evaluations\e2e test
 
 The browser test uses its own isolated test database. The E2E procedure,
 coverage details, and report-attachment command are in
-[`evaluations/README.md`](./evaluations/README.md).
+[`evaluations/README.md`](./evaluations/README.md). To attach the browser
+results after a successful run, use the documented `.venv` interpreter:
+
+```powershell
+if ($LASTEXITCODE -eq 0) {
+    .\.venv\Scripts\python.exe .\evaluations\run_evaluations.py `
+        --attach-browser-results .\evaluations\e2e\browser-results.json
+} else {
+    throw "Playwright E2E failed; see its output and browser-results.json."
+}
+```
 
 ### Recorded Stage 7 results
 
@@ -363,34 +422,38 @@ preparation:
 | --- | ---: |
 | Evaluation scenarios | **32/32 passed** |
 | Hard-constraint scenarios | **0/26 violations** |
-| Full Python test suite | **25 passed** |
+| Latest full Python test suite (separate run) | **53 passed** |
 | Playwright browser E2E | **1 passed** |
 | Average MCP calls per scenario | **1.59** |
 | Average scenario latency | **1.419 seconds** |
 | Mock provider cost | **$0.00** (scripted responses, no billable model call) |
 | Live LLM test | **NOT RUN** |
-| Live provider usage and cost | **Unavailable; no real request was made** |
+| Live restaurant-search verification | **PENDING** |
+| Live provider usage and cost | **Unavailable; no confirmed live usage data** |
 
 The evaluation lane used scripted model responses with real local backend and
 MCP services and isolated temporary databases. It does not measure real-model
-language understanding. Live LLM testing was not performed because
-`OPENAI_API_KEY` is not configured; the approved Stage 7 spend cap was $0.
-Live usage and cost are therefore unavailable, **not a measured zero**. See
-the [Stage 7 report](./evaluations/report.md) and
+language understanding. The Stage 7 live LLM lane was not run because the
+approved spend cap was $0. The 53-test full-suite result is from a separate,
+later run; the Stage 7 scenario, constraint, latency, and cost metrics above
+remain as recorded in the report. Live usage and cost are therefore
+unavailable, **not a measured zero**. See the
+[Stage 7 report](./evaluations/report.md) and
 [machine-readable report](./evaluations/report.json) for scenario evidence.
 
 ## Screenshots
 
-No screenshots are represented as captured. Add real screenshots before
-submission:
+**Status: PENDING.** No genuine application screenshots have been captured.
+Capture them from the running application before submission; do not use
+mockups or generated images as evidence.
 
 | Screen | Placeholder |
 | --- | --- |
-| Login and signup | _Add a screenshot of the actual running frontend._ |
-| Restaurant search and filters | _Add a screenshot of the actual running frontend._ |
-| Menu and cart | _Add a screenshot of the actual running frontend._ |
-| Order preview and history | _Add a screenshot using a synthetic account and isolated database._ |
-| Genie chat | _Add a screenshot only after a real provider is configured, or label the unavailable-provider state._ |
+| Login and signup | **PENDING** — capture the actual running frontend. |
+| Restaurant search and filters | **PENDING** — capture the actual running frontend. |
+| Menu and cart | **PENDING** — capture the actual running frontend. |
+| Order preview and history | **PENDING** — use a synthetic account and isolated database. |
+| Genie chat | **PENDING** — label provider status accurately; do not imply live execution without evidence. |
 
 ## Walkthrough and submission checklist
 
@@ -398,7 +461,8 @@ submission:
 - [Final challenge requirement checklist](./docs/final-submission-checklist.md)
 
 The checklist marks mocked-only, unverified, and remaining work separately; this
-project is not presented as live-LLM-tested or production-hardened.
+project is not presented as live-LLM-tested or production-hardened. Deployment
+is not claimed as complete.
 
 ## Existing focused documentation
 
