@@ -1,5 +1,5 @@
 
-const API_URL = window.TWIGGY_API_URL || "http://127.0.0.1:8000/api";
+const API_URL = "https://twiggy-genie-75oh.onrender.com/api";
 
 // HTML ELEMENTS
 const loginSection = document.getElementById("login-section");
